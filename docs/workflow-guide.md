@@ -3,7 +3,7 @@
 ## Overview
 
 This workflow enables efficient Shopify Dawn theme development using:
-- **Figma MCP** - Extract design tokens and assets from Figma
+- **Design Token Sources** - Figma MCP, Local Editor, or free online tools
 - **Claude Code** - AI-assisted Liquid/CSS development
 - **GitHub** - Version control with branch-based workflow
 - **Shopify CLI** - Local development and deployment
@@ -18,26 +18,23 @@ This workflow enables efficient Shopify Dawn theme development using:
 # Clone or navigate to project
 cd shopify-dawn-workflow
 
-# Install fresh Dawn theme (if not already done)
-cd theme
-shopify theme init
-
 # Authenticate with Shopify
 shopify auth login --store your-store.myshopify.com
 
 # Start local development
+cd theme
 shopify theme dev
 ```
 
-### 2. Configure Figma MCP
+### 2. Choose Your Design Token Source
 
-```bash
-# Set Figma token (get from figma.com/settings)
-export FIGMA_ACCESS_TOKEN="your-token"
+You have three options for managing design tokens:
 
-# Or add to ~/.zshrc for persistence
-echo 'export FIGMA_ACCESS_TOKEN="your-token"' >> ~/.zshrc
-```
+| Source | Best For | Setup |
+|--------|----------|-------|
+| **Local Editor** | Quick iteration, no external dependencies | Open `tools/design-token-editor.html` |
+| **Free Online Tools** | Import from Realtime Colors, Coolors, Type Scale | Use Import tab in editor |
+| **Figma MCP** | Full design system with assets | Requires Figma account |
 
 ### 3. Start Developing
 
@@ -45,68 +42,147 @@ echo 'export FIGMA_ACCESS_TOKEN="your-token"' >> ~/.zshrc
 # Open Claude Code in project
 claude
 
-# Ask Claude to extract design tokens
-"Extract colors from my Figma file: https://figma.com/file/XXX"
-
 # Generate a new section
-"Create a hero section based on the Hero frame in my Figma file"
+"Create a hero section with heading, subheading, and CTA button blocks"
+
+# Modify existing sections
+"Add a background image setting to sections/example-hero-banner.liquid"
 ```
 
 ---
 
-## Workflow Phases
+## Design Token Workflow
 
-### Phase A: Design → Tokens
+### Option A: Local Design Token Editor (Recommended)
 
-1. Share Figma file URL with Claude
-2. Claude extracts styles via MCP:
-   - Colors → `design-tokens/colors.json`
-   - Typography → `design-tokens/typography.json`
-   - Spacing → `design-tokens/spacing.json`
-3. Run `./scripts/sync-tokens.sh` to generate CSS
-4. Include CSS in theme
+The fastest way to get started without external dependencies.
 
-### Phase B: Building Sections
-
-1. Reference Figma frame for context
-2. Claude generates Liquid section with:
-   - Proper schema structure
-   - Block support
-   - Responsive CSS
-   - Accessibility attributes
-3. Review generated code
-4. Test in local preview
-
-### Phase C: Version Control
-
+**1. Open the Editor:**
 ```bash
-# Create feature branch
-git checkout -b feature/hero-section
-
-# Make changes...
-
-# Validate before commit
-./scripts/validate-theme.sh
-
-# Commit changes
-git add sections/hero-banner.liquid
-git commit -m "feat(sections): add hero banner section"
-
-# Push to remote
-git push -u origin feature/hero-section
+# Open in your browser
+open tools/design-token-editor.html
 ```
 
-### Phase D: Deployment
+**2. Edit Tokens Visually:**
+- **Colors Tab** - Pick brand and semantic colors with live preview
+- **Typography Tab** - Select fonts and type scale
+- **Spacing Tab** - View spacing scale
 
+**3. Export Tokens:**
+- Click "Export" tab
+- Choose format: CSS Variables, JSON, or Shopify Liquid
+- Click "Download All Files" to get all token files
+
+**4. Sync to Theme:**
 ```bash
-# Push to development theme
-shopify theme push --development
+# Run sync script to generate CSS
+./scripts/sync-tokens.sh
 
-# Generate preview link for stakeholders
-shopify theme share
+# Or manually copy theme-tokens.css to theme/assets/
+```
 
-# After approval, push to live
-shopify theme push --live
+### Option B: Import from Free Online Tools
+
+Use free design tools and import to the editor.
+
+**Realtime Colors (Color Palettes):**
+1. Visit [realtimecolors.com](https://www.realtimecolors.com)
+2. Create your palette
+3. Click Export → CSS
+4. Paste into editor's Import → Realtime Colors
+
+**Coolors (Color Palettes):**
+1. Visit [coolors.co](https://coolors.co)
+2. Generate palette
+3. Export → Code → CSS
+4. Paste into editor's Import → Coolors
+
+**Type Scale (Typography):**
+1. Visit [typescale.com](https://typescale.com)
+2. Configure scale
+3. Copy CSS
+4. Paste into editor's Import → Type Scale
+
+**Open Props (Full Token System):**
+1. Visit [open-props.style](https://open-props.style)
+2. Copy desired CSS variables
+3. Add to design-tokens/*.json manually
+
+### Option C: Figma MCP (When Available)
+
+For teams with Figma Pro/Organization plans.
+
+**1. Get Figma Token:**
+```bash
+# Visit figma.com/settings and create a personal access token
+# Set environment variable
+export FIGMA_ACCESS_TOKEN="your-token"
+```
+
+**2. Configure MCP:**
+The `.mcp/config.json` is already set up. Just set the token.
+
+**3. Extract Tokens:**
+```bash
+# In Claude Code
+"Extract colors from my Figma file: https://figma.com/file/XXX"
+```
+
+---
+
+## Section Development
+
+### Creating a New Section
+
+**1. Describe to Claude:**
+```
+"Create a testimonial slider section with:
+- Customer quote (richtext)
+- Customer name (text)
+- Customer photo (image_picker)
+- Navigation arrows
+- Auto-play toggle setting"
+```
+
+**2. Claude Generates:**
+- Liquid template with blocks
+- Schema with settings
+- CSS using design tokens
+- Responsive styles
+
+**3. Add to Template:**
+```bash
+# Add section to homepage
+# Edit theme/templates/index.json
+```
+
+**4. Test:**
+```bash
+shopify theme dev
+# Open http://localhost:9292
+# Check Theme Customizer
+```
+
+### Section File Structure
+
+```liquid
+{% comment %}
+  Section: testimonial-slider
+  Created: 2025-01-31
+{% endcomment %}
+
+<section id="section-{{ section.id }}" class="testimonial-slider">
+  <!-- Content -->
+</section>
+
+{% schema %}
+{
+  "name": "Testimonial Slider",
+  "settings": [...],
+  "blocks": [...],
+  "presets": [{ "name": "Testimonial Slider" }]
+}
+{% endschema %}
 ```
 
 ---
@@ -121,12 +197,19 @@ shopify theme dev
 ```
 
 ### Making Changes
-1. Create feature branch
+1. Create feature branch: `git checkout -b feature/new-section`
 2. Open Claude Code
-3. Describe what you need (reference Figma)
-4. Review and apply Claude's suggestions
+3. Describe what you need
+4. Review and apply suggestions
 5. Test in local preview (localhost:9292)
 6. Check customizer compatibility
+
+### Syncing Design Changes
+```bash
+# Edit tokens in design-tokens/*.json or use the editor
+# Then regenerate CSS
+./scripts/sync-tokens.sh
+```
 
 ### End of Day
 ```bash
@@ -138,143 +221,125 @@ git push
 
 ---
 
-## Working with Claude Code
+## Version Control
 
-### Effective Prompts
-
-**Extracting Design Tokens:**
-```
-"Get the color styles from my Figma file [URL] and create design-tokens/colors.json"
-```
-
-**Creating Sections:**
-```
-"Create a product grid section that matches the 'Product Grid' frame in my Figma.
-It should have:
-- Configurable number of columns (2-4)
-- Product collection selector
-- Show/hide price toggle"
-```
-
-**Modifying Existing Sections:**
-```
-"Add a background color setting to sections/hero-banner.liquid.
-Keep all existing settings and schema structure intact."
-```
-
-**Debugging:**
-```
-"This section isn't showing in the customizer. Here's the code: [paste].
-What's wrong with the schema?"
-```
-
-### What Claude Does Well
-- Generating new sections from scratch
-- Adding settings to existing sections
-- Converting Figma designs to Liquid
-- Explaining Shopify/Liquid concepts
-- Writing responsive CSS
-- Debugging schema issues
-
-### What to Be Careful With
-- Modifying theme.liquid (always backup first)
-- Large refactors across multiple files
-- Changing settings_schema.json
-- Removing existing functionality
-
----
-
-## Git Branch Strategy
-
+### Branch Strategy
 ```
 main (protected)
 ├── feature/hero-section
 ├── feature/product-grid
-├── feature/footer-redesign
 ├── fix/mobile-nav-bug
 └── experiment/new-checkout
 ```
 
-### Branch Naming
-- `feature/` - New sections or functionality
-- `fix/` - Bug fixes
-- `style/` - CSS-only changes
-- `refactor/` - Code improvements
-- `experiment/` - Testing ideas
+### Commit Messages
+```
+type(scope): description
 
-### Merge Process
-1. Push feature branch
-2. Create PR on GitHub (optional for solo dev)
-3. Review changes
-4. Merge to main
-5. Shopify auto-syncs from main
+feat(sections): add testimonial slider
+fix(header): mobile menu z-index
+style(tokens): update primary color
+```
 
 ---
 
-## Shopify CLI Commands
+## Deployment
+
+### Development Preview
+```bash
+# Push to dev theme
+shopify theme push --development
+
+# Generate shareable link
+shopify theme share
+```
+
+### Production
+```bash
+# Only after testing!
+shopify theme push --live
+```
+
+---
+
+## Shopify CLI Quick Reference
 
 | Command | Description |
 |---------|-------------|
 | `shopify theme dev` | Start local dev server |
-| `shopify theme pull` | Download theme from store |
-| `shopify theme push` | Upload to development theme |
-| `shopify theme push --live` | Upload to live theme |
+| `shopify theme push` | Upload to dev theme |
+| `shopify theme push --live` | Upload to production |
+| `shopify theme pull` | Download from store |
 | `shopify theme share` | Generate preview link |
 | `shopify theme check` | Run linter |
 | `shopify theme list` | Show all themes |
+
+See `docs/shopify-cli-reference.md` for complete documentation.
 
 ---
 
 ## Troubleshooting
 
 ### "Section not appearing in customizer"
-- Check schema JSON is valid
+- Check schema JSON is valid (use JSON validator)
 - Ensure `presets` array exists
-- Verify filename matches section name
+- Verify filename matches section type
 
 ### "CSS not applying"
-- Check asset is included in theme.liquid
+- Check `theme-tokens.css` is in theme.liquid
 - Verify CSS variable names match
-- Clear browser cache
+- Clear browser cache (Cmd+Shift+R)
 
-### "Local dev not updating"
-- Restart `shopify theme dev`
-- Check for Liquid syntax errors
-- Verify file saved correctly
+### "Design tokens not updating"
+- Run `./scripts/sync-tokens.sh`
+- Check design-tokens/*.json is valid JSON
+- Verify jq is installed: `brew install jq`
 
-### "Git conflicts on pull"
-- Always pull before starting work
-- Use feature branches
-- Resolve conflicts in sections carefully (preserve schema)
+### "Colors look wrong in Dawn"
+- Dawn uses RGB triplets, not hex
+- The sync script handles this automatically
+- Check `--color-primary-rgb` is defined
 
 ---
 
-## File Organization
+## Project Structure
 
-### Sections (`theme/sections/`)
-- One file per section
-- Descriptive names: `hero-banner.liquid`, `product-grid.liquid`
-- Include schema with presets
-
-### Snippets (`theme/snippets/`)
-- Reusable components
-- No schema blocks
-- Prefix with purpose: `icon-*.liquid`, `card-*.liquid`
-
-### Assets (`theme/assets/`)
-- CSS files
-- JavaScript files
-- Images (prefer Shopify CDN for large files)
-
-### Templates (`theme/templates/`)
-- JSON templates reference sections
-- Keep minimal, let sections handle layout
+```
+shopify-dawn-workflow/
+├── theme/                  # Dawn theme files
+│   ├── assets/            # CSS, JS, images
+│   ├── sections/          # Section files
+│   ├── snippets/          # Reusable components
+│   └── templates/         # Page templates
+├── design-tokens/          # Token JSON files
+│   ├── colors.json
+│   ├── typography.json
+│   └── spacing.json
+├── tools/                  # Development tools
+│   └── design-token-editor.html
+├── scripts/                # Automation
+│   ├── sync-tokens.sh
+│   └── validate-theme.sh
+├── docs/                   # Documentation
+└── .mcp/                   # MCP configuration
+```
 
 ---
 
 ## Resources
 
-- [Shopify Dawn Documentation](https://shopify.dev/themes/tools/dawn)
+### Documentation
+- [Shopify Dawn](https://shopify.dev/themes/tools/dawn)
 - [Liquid Reference](https://shopify.dev/docs/api/liquid)
-- [Theme Check](https://shopify.dev/themes/tools/theme-check)
+- [Theme Settings Types](docs/shopify-settings-reference.md)
+- [CLI Commands](docs/shopify-cli-reference.md)
+
+### Free Design Tools
+- [Realtime Colors](https://www.realtimecolors.com) - Color palette generator
+- [Coolors](https://coolors.co) - Color scheme generator
+- [Type Scale](https://typescale.com) - Typography scale calculator
+- [Open Props](https://open-props.style) - CSS custom properties
+
+### When Ready for Figma
 - [Figma MCP](https://github.com/anthropics/figma-mcp-server)
+- Get token at figma.com/settings

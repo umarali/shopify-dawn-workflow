@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design Token Editor | Shopify Dawn Workflow</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      background: #1a1a1a;
+      color: white;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    header p {
+      opacity: 0.7;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 0.5rem;
+    }
+
+    .tab {
+      padding: 0.75rem 1.5rem;
+      background: none;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      border-radius: 6px 6px 0 0;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      background: #e0e0e0;
+    }
+
+    .tab.active {
+      background: #1a1a1a;
+      color: white;
+    }
+
+    .panel {
+      display: none;
+      background: white;
+      border-radius: 8px;
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .color-item {
+      background: #f9f9f9;
+      border-radius: 8px;
+      padding: 1rem;
+      border: 1px solid #e0e0e0;
+    }
+
+    .color-preview {
+      width: 100%;
+      height: 60px;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+      border: 1px solid #e0e0e0;
+    }
+
+    .color-item label {
+      display: block;
+      font-size: 0.75rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.25rem;
+    }
+
+    .color-item input[type="color"] {
+      width: 100%;
+      height: 40px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .color-item input[type="text"] {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+
+    .typography-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .font-item {
+      background: #f9f9f9;
+      border-radius: 8px;
+      padding: 1.5rem;
+      border: 1px solid #e0e0e0;
+    }
+
+    .font-preview {
+      margin-bottom: 1rem;
+      padding: 1rem;
+      background: white;
+      border-radius: 4px;
+    }
+
+    .font-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 0.25rem;
+    }
+
+    .control-group select,
+    .control-group input {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      font-size: 0.875rem;
+    }
+
+    .spacing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 1rem;
+    }
+
+    .spacing-item {
+      text-align: center;
+      padding: 1rem;
+      background: #f9f9f9;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .spacing-visual {
+      height: 60px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .spacing-bar {
+      background: #1a1a1a;
+      width: 20px;
+      border-radius: 2px;
+    }
+
+    .spacing-item label {
+      font-size: 0.75rem;
+      color: #666;
+    }
+
+    .spacing-item .value {
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #1a1a1a;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #333;
+    }
+
+    .btn-secondary {
+      background: #e0e0e0;
+      color: #1a1a1a;
+    }
+
+    .btn-secondary:hover {
+      background: #d0d0d0;
+    }
+
+    .output-section {
+      margin-top: 2rem;
+    }
+
+    .output-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .output-tab {
+      padding: 0.5rem 1rem;
+      background: #e0e0e0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+
+    .output-tab.active {
+      background: #1a1a1a;
+      color: white;
+    }
+
+    pre {
+      background: #1a1a1a;
+      color: #f0f0f0;
+      padding: 1.5rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .import-section {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .import-section h3 {
+      color: #856404;
+      margin-bottom: 0.5rem;
+    }
+
+    .import-section p {
+      color: #856404;
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+    }
+
+    .import-section textarea {
+      width: 100%;
+      height: 100px;
+      padding: 0.75rem;
+      border: 1px solid #ffc107;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      padding: 0.25rem 0.5rem;
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+
+    .output-wrapper {
+      position: relative;
+    }
+
+    .preview-section {
+      margin-top: 2rem;
+      padding: 2rem;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .preview-button {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: 500;
+      margin-right: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .preview-heading {
+      margin-bottom: 0.5rem;
+    }
+
+    .preview-text {
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Design Token Editor</h1>
+    <p>Visual editor for Shopify Dawn theme design tokens</p>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" data-tab="colors">Colors</button>
+      <button class="tab" data-tab="typography">Typography</button>
+      <button class="tab" data-tab="spacing">Spacing</button>
+      <button class="tab" data-tab="import">Import</button>
+      <button class="tab" data-tab="export">Export</button>
+    </div>
+
+    <!-- Colors Panel -->
+    <div class="panel active" id="colors">
+      <h2 class="section-title">Brand Colors</h2>
+      <div class="color-grid" id="brand-colors">
+        <!-- Generated by JS -->
+      </div>
+
+      <h2 class="section-title" style="margin-top: 2rem;">Semantic Colors</h2>
+      <div class="color-grid" id="semantic-colors">
+        <!-- Generated by JS -->
+      </div>
+
+      <div class="preview-section" id="color-preview">
+        <h3 class="preview-heading">Live Preview</h3>
+        <p class="preview-text">See how your colors look in context.</p>
+        <a href="#" class="preview-button" id="preview-btn-primary">Primary Button</a>
+        <a href="#" class="preview-button" id="preview-btn-secondary">Secondary Button</a>
+      </div>
+    </div>
+
+    <!-- Typography Panel -->
+    <div class="panel" id="typography">
+      <h2 class="section-title">Font Families</h2>
+      <div class="typography-grid">
+        <div class="font-item">
+          <div class="font-preview" id="heading-preview">
+            <h2 style="margin: 0;">Heading Font Preview</h2>
+          </div>
+          <div class="font-controls">
+            <div class="control-group">
+              <label>Heading Font</label>
+              <select id="font-heading">
+                <option value="'Assistant', sans-serif">Assistant</option>
+                <option value="'Inter', sans-serif">Inter</option>
+                <option value="'Poppins', sans-serif">Poppins</option>
+                <option value="'Playfair Display', serif">Playfair Display</option>
+                <option value="'Roboto', sans-serif">Roboto</option>
+                <option value="'Open Sans', sans-serif">Open Sans</option>
+                <option value="'Montserrat', sans-serif">Montserrat</option>
+                <option value="'Lato', sans-serif">Lato</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="font-item">
+          <div class="font-preview" id="body-preview">
+            <p style="margin: 0;">Body font preview. The quick brown fox jumps over the lazy dog.</p>
+          </div>
+          <div class="font-controls">
+            <div class="control-group">
+              <label>Body Font</label>
+              <select id="font-body">
+                <option value="'Assistant', sans-serif">Assistant</option>
+                <option value="'Inter', sans-serif">Inter</option>
+                <option value="'Poppins', sans-serif">Poppins</option>
+                <option value="'Source Sans Pro', sans-serif">Source Sans Pro</option>
+                <option value="'Roboto', sans-serif">Roboto</option>
+                <option value="'Open Sans', sans-serif">Open Sans</option>
+                <option value="'Lato', sans-serif">Lato</option>
+                <option value="'Nunito', sans-serif">Nunito</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title" style="margin-top: 2rem;">Type Scale</h2>
+      <div id="type-scale">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+
+    <!-- Spacing Panel -->
+    <div class="panel" id="spacing">
+      <h2 class="section-title">Spacing Scale</h2>
+      <p style="margin-bottom: 1rem; color: #666;">Based on a 4px base unit. Click values to customize.</p>
+      <div class="spacing-grid" id="spacing-grid">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+
+    <!-- Import Panel -->
+    <div class="panel" id="import">
+      <h2 class="section-title">Import from Free Tools</h2>
+
+      <div class="import-section">
+        <h3>Realtime Colors</h3>
+        <p>Visit <a href="https://www.realtimecolors.com" target="_blank">realtimecolors.com</a>, create your palette, click "Export" → "CSS", and paste below:</p>
+        <textarea id="realtime-colors-input" placeholder=":root {
+  --text: #050315;
+  --background: #fbfbfe;
+  --primary: #2f27ce;
+  --secondary: #dedcff;
+  --accent: #433bff;
+}"></textarea>
+        <button class="btn btn-secondary" onclick="importRealtimeColors()">Import Colors</button>
+      </div>
+
+      <div class="import-section">
+        <h3>Coolors Palette</h3>
+        <p>Visit <a href="https://coolors.co" target="_blank">coolors.co</a>, create palette, click "Export" → "Code" → "CSS", paste below:</p>
+        <textarea id="coolors-input" placeholder="/* CSS HEX */
+--imperial-red: #e63946ff;
+--honeydew: #f1faeeff;
+--non-photo-blue: #a8dadcff;"></textarea>
+        <button class="btn btn-secondary" onclick="importCoolors()">Import Colors</button>
+      </div>
+
+      <div class="import-section">
+        <h3>Type Scale</h3>
+        <p>Visit <a href="https://typescale.com" target="_blank">typescale.com</a>, configure scale, copy CSS, paste below:</p>
+        <textarea id="typescale-input" placeholder="--step--2: clamp(0.69rem, calc(0.66rem + 0.18vw), 0.80rem);
+--step--1: clamp(0.83rem, calc(0.78rem + 0.29vw), 1.00rem);
+--step-0: clamp(1.00rem, calc(0.91rem + 0.43vw), 1.25rem);"></textarea>
+        <button class="btn btn-secondary" onclick="importTypeScale()">Import Type Scale</button>
+      </div>
+
+      <div class="import-section">
+        <h3>Import JSON</h3>
+        <p>Paste design tokens JSON (from design-tokens/*.json files):</p>
+        <textarea id="json-input" placeholder='{
+  "primary": "#E53E3E",
+  "secondary": "#2D3748",
+  "background": "#FFFFFF"
+}'></textarea>
+        <button class="btn btn-secondary" onclick="importJSON()">Import JSON</button>
+      </div>
+    </div>
+
+    <!-- Export Panel -->
+    <div class="panel" id="export">
+      <h2 class="section-title">Export Design Tokens</h2>
+
+      <div class="output-tabs">
+        <button class="output-tab active" data-output="css">CSS Variables</button>
+        <button class="output-tab" data-output="json">JSON</button>
+        <button class="output-tab" data-output="shopify">Shopify Liquid</button>
+      </div>
+
+      <div class="output-wrapper">
+        <button class="copy-btn" onclick="copyOutput()">Copy</button>
+        <pre id="output-code"></pre>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="downloadAll()">Download All Files</button>
+        <button class="btn btn-secondary" onclick="saveToLocalStorage()">Save to Browser</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Token State
+    let tokens = {
+      colors: {
+        primary: '#E53E3E',
+        'primary-dark': '#C53030',
+        'primary-light': '#FC8181',
+        secondary: '#2D3748',
+        'secondary-dark': '#1A202C',
+        'secondary-light': '#4A5568',
+        background: '#FFFFFF',
+        'background-alt': '#F7FAFC',
+        surface: '#FFFFFF',
+        text: '#1A202C',
+        'text-muted': '#718096',
+        'text-light': '#A0AEC0',
+        border: '#E2E8F0',
+        'border-dark': '#CBD5E0',
+        success: '#48BB78',
+        warning: '#ECC94B',
+        error: '#F56565',
+        info: '#4299E1'
+      },
+      typography: {
+        'font-heading': "'Assistant', sans-serif",
+        'font-body': "'Assistant', sans-serif",
+        'font-mono': "'SF Mono', 'Monaco', monospace",
+        sizes: {
+          'xs': '0.75rem',
+          'sm': '0.875rem',
+          'base': '1rem',
+          'lg': '1.125rem',
+          'xl': '1.25rem',
+          '2xl': '1.5rem',
+          '3xl': '1.875rem',
+          '4xl': '2.25rem',
+          '5xl': '3rem',
+          '6xl': '3.75rem'
+        }
+      },
+      spacing: {
+        '0': '0',
+        'px': '1px',
+        '1': '0.25rem',
+        '2': '0.5rem',
+        '3': '0.75rem',
+        '4': '1rem',
+        '5': '1.25rem',
+        '6': '1.5rem',
+        '8': '2rem',
+        '10': '2.5rem',
+        '12': '3rem',
+        '16': '4rem',
+        '20': '5rem',
+        '24': '6rem'
+      }
+    };
+
+    // Load from localStorage
+    const saved = localStorage.getItem('designTokens');
+    if (saved) {
+      try {
+        tokens = JSON.parse(saved);
+      } catch (e) {}
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+        if (tab.dataset.tab === 'export') updateOutput();
+      });
+    });
+
+    // Output tab switching
+    document.querySelectorAll('.output-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.output-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        updateOutput();
+      });
+    });
+
+    // Render color inputs
+    function renderColors() {
+      const brandColors = ['primary', 'primary-dark', 'primary-light', 'secondary', 'secondary-dark', 'secondary-light'];
+      const semanticColors = ['background', 'background-alt', 'surface', 'text', 'text-muted', 'text-light', 'border', 'border-dark', 'success', 'warning', 'error', 'info'];
+
+      document.getElementById('brand-colors').innerHTML = brandColors.map(key => `
+        <div class="color-item">
+          <div class="color-preview" style="background: ${tokens.colors[key]}"></div>
+          <label>${key}</label>
+          <input type="color" value="${tokens.colors[key]}" data-color="${key}" onchange="updateColor(this)">
+          <input type="text" value="${tokens.colors[key]}" data-color="${key}" onchange="updateColorText(this)">
+        </div>
+      `).join('');
+
+      document.getElementById('semantic-colors').innerHTML = semanticColors.map(key => `
+        <div class="color-item">
+          <div class="color-preview" style="background: ${tokens.colors[key]}"></div>
+          <label>${key}</label>
+          <input type="color" value="${tokens.colors[key]}" data-color="${key}" onchange="updateColor(this)">
+          <input type="text" value="${tokens.colors[key]}" data-color="${key}" onchange="updateColorText(this)">
+        </div>
+      `).join('');
+
+      updateColorPreview();
+    }
+
+    function updateColor(input) {
+      tokens.colors[input.dataset.color] = input.value;
+      renderColors();
+    }
+
+    function updateColorText(input) {
+      if (/^#[0-9A-Fa-f]{6}$/.test(input.value)) {
+        tokens.colors[input.dataset.color] = input.value;
+        renderColors();
+      }
+    }
+
+    function updateColorPreview() {
+      const preview = document.getElementById('color-preview');
+      preview.style.background = tokens.colors.background;
+      preview.querySelector('.preview-heading').style.color = tokens.colors.text;
+      preview.querySelector('.preview-text').style.color = tokens.colors['text-muted'];
+
+      const primaryBtn = document.getElementById('preview-btn-primary');
+      primaryBtn.style.background = tokens.colors.primary;
+      primaryBtn.style.color = '#fff';
+
+      const secondaryBtn = document.getElementById('preview-btn-secondary');
+      secondaryBtn.style.background = tokens.colors.secondary;
+      secondaryBtn.style.color = '#fff';
+    }
+
+    // Render typography
+    function renderTypography() {
+      document.getElementById('font-heading').value = tokens.typography['font-heading'];
+      document.getElementById('font-body').value = tokens.typography['font-body'];
+
+      document.getElementById('heading-preview').style.fontFamily = tokens.typography['font-heading'];
+      document.getElementById('body-preview').style.fontFamily = tokens.typography['font-body'];
+
+      document.getElementById('type-scale').innerHTML = Object.entries(tokens.typography.sizes).map(([key, value]) => `
+        <div style="display: flex; align-items: baseline; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #e0e0e0;">
+          <span style="width: 60px; font-family: monospace; color: #666;">${key}</span>
+          <span style="font-size: ${value}; font-family: ${tokens.typography['font-body']}">The quick brown fox</span>
+          <span style="margin-left: auto; font-family: monospace; color: #999;">${value}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('font-heading').addEventListener('change', (e) => {
+      tokens.typography['font-heading'] = e.target.value;
+      renderTypography();
+    });
+
+    document.getElementById('font-body').addEventListener('change', (e) => {
+      tokens.typography['font-body'] = e.target.value;
+      renderTypography();
+    });
+
+    // Render spacing
+    function renderSpacing() {
+      document.getElementById('spacing-grid').innerHTML = Object.entries(tokens.spacing).map(([key, value]) => {
+        const pixels = value === '0' ? 0 : parseFloat(value) * 16;
+        const height = Math.min(pixels, 60);
+        return `
+          <div class="spacing-item">
+            <div class="spacing-visual">
+              <div class="spacing-bar" style="height: ${height}px"></div>
+            </div>
+            <label>spacing-${key}</label>
+            <div class="value">${value}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Import functions
+    function importRealtimeColors() {
+      const css = document.getElementById('realtime-colors-input').value;
+      const matches = css.matchAll(/--(\w+):\s*(#[0-9A-Fa-f]{6})/g);
+      for (const match of matches) {
+        const [, name, value] = match;
+        if (name === 'text') tokens.colors.text = value;
+        else if (name === 'background') tokens.colors.background = value;
+        else if (name === 'primary') tokens.colors.primary = value;
+        else if (name === 'secondary') tokens.colors.secondary = value;
+        else if (name === 'accent') tokens.colors['primary-light'] = value;
+      }
+      renderColors();
+      alert('Colors imported! Check the Colors tab.');
+    }
+
+    function importCoolors() {
+      const css = document.getElementById('coolors-input').value;
+      const matches = css.matchAll(/--[\w-]+:\s*(#[0-9A-Fa-f]{6,8})/g);
+      const colors = [];
+      for (const match of matches) {
+        colors.push(match[1].substring(0, 7));
+      }
+      if (colors.length >= 1) tokens.colors.primary = colors[0];
+      if (colors.length >= 2) tokens.colors.secondary = colors[1];
+      if (colors.length >= 3) tokens.colors.background = colors[2];
+      if (colors.length >= 4) tokens.colors['primary-light'] = colors[3];
+      if (colors.length >= 5) tokens.colors['secondary-light'] = colors[4];
+      renderColors();
+      alert(`Imported ${colors.length} colors! Check the Colors tab.`);
+    }
+
+    function importTypeScale() {
+      const css = document.getElementById('typescale-input').value;
+      const matches = css.matchAll(/--step-([\w-]+):\s*([^;]+)/g);
+      for (const match of matches) {
+        const [, step, value] = match;
+        const sizeMap = { '-2': 'xs', '-1': 'sm', '0': 'base', '1': 'lg', '2': 'xl', '3': '2xl', '4': '3xl', '5': '4xl' };
+        if (sizeMap[step]) {
+          tokens.typography.sizes[sizeMap[step]] = value.trim();
+        }
+      }
+      renderTypography();
+      alert('Type scale imported! Check the Typography tab.');
+    }
+
+    function importJSON() {
+      try {
+        const json = JSON.parse(document.getElementById('json-input').value);
+        Object.entries(json).forEach(([key, value]) => {
+          if (tokens.colors.hasOwnProperty(key)) {
+            tokens.colors[key] = value;
+          }
+        });
+        renderColors();
+        alert('JSON imported! Check the Colors tab.');
+      } catch (e) {
+        alert('Invalid JSON: ' + e.message);
+      }
+    }
+
+    // Export functions
+    function updateOutput() {
+      const activeTab = document.querySelector('.output-tab.active').dataset.output;
+      let output = '';
+
+      if (activeTab === 'css') {
+        output = generateCSS();
+      } else if (activeTab === 'json') {
+        output = generateJSON();
+      } else if (activeTab === 'shopify') {
+        output = generateShopifyLiquid();
+      }
+
+      document.getElementById('output-code').textContent = output;
+    }
+
+    function generateCSS() {
+      let css = `/**
+ * Design Tokens - Generated by Design Token Editor
+ * Copy this to: theme/assets/theme-tokens.css
+ */
+
+:root {
+  /* Colors */
+`;
+      Object.entries(tokens.colors).forEach(([key, value]) => {
+        css += `  --color-${key}: ${value};\n`;
+      });
+
+      css += `
+  /* Typography - Font Families */
+  --font-heading: ${tokens.typography['font-heading']};
+  --font-body: ${tokens.typography['font-body']};
+  --font-mono: ${tokens.typography['font-mono']};
+
+  /* Typography - Font Sizes */
+`;
+      Object.entries(tokens.typography.sizes).forEach(([key, value]) => {
+        css += `  --font-size-${key}: ${value};\n`;
+      });
+
+      css += `
+  /* Spacing */
+`;
+      Object.entries(tokens.spacing).forEach(([key, value]) => {
+        css += `  --spacing-${key}: ${value};\n`;
+      });
+
+      // Add Dawn RGB overrides
+      const primaryRGB = hexToRGB(tokens.colors.primary);
+      css += `
+  /* Dawn RGB Overrides */
+  --color-primary-rgb: ${primaryRGB};
+}
+
+/* Dawn Button Override */
+:root, [class*="color-"] {
+  --color-button: var(--color-primary-rgb);
+  --color-button-text: 255, 255, 255;
+  --color-link: var(--color-primary-rgb);
+}
+`;
+      return css;
+    }
+
+    function hexToRGB(hex) {
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return `${r}, ${g}, ${b}`;
+    }
+
+    function generateJSON() {
+      return JSON.stringify({
+        colors: tokens.colors,
+        typography: {
+          fonts: {
+            heading: tokens.typography['font-heading'],
+            body: tokens.typography['font-body'],
+            mono: tokens.typography['font-mono']
+          },
+          sizes: tokens.typography.sizes
+        },
+        spacing: tokens.spacing
+      }, null, 2);
+    }
+
+    function generateShopifyLiquid() {
+      return `{% comment %}
+  Design Token Styles
+  Add this to a section or snippet
+{% endcomment %}
+
+{% style %}
+  :root {
+    /* Primary Colors */
+    --color-primary: {{ section.settings.color_primary | default: '${tokens.colors.primary}' }};
+    --color-secondary: {{ section.settings.color_secondary | default: '${tokens.colors.secondary}' }};
+
+    /* From Design Tokens */
+    --color-background: ${tokens.colors.background};
+    --color-text: ${tokens.colors.text};
+    --font-heading: ${tokens.typography['font-heading']};
+    --font-body: ${tokens.typography['font-body']};
+  }
+{% endstyle %}
+
+{% comment %} Section Schema for color customization {% endcomment %}
+{% schema %}
+{
+  "name": "Design Tokens",
+  "settings": [
+    {
+      "type": "color",
+      "id": "color_primary",
+      "label": "Primary color",
+      "default": "${tokens.colors.primary}"
+    },
+    {
+      "type": "color",
+      "id": "color_secondary",
+      "label": "Secondary color",
+      "default": "${tokens.colors.secondary}"
+    }
+  ]
+}
+{% endschema %}`;
+    }
+
+    function copyOutput() {
+      const code = document.getElementById('output-code').textContent;
+      navigator.clipboard.writeText(code);
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 2000);
+    }
+
+    function saveToLocalStorage() {
+      localStorage.setItem('designTokens', JSON.stringify(tokens));
+      alert('Saved to browser! Your tokens will persist across sessions.');
+    }
+
+    function downloadAll() {
+      // Download colors.json
+      downloadFile('colors.json', JSON.stringify(tokens.colors, null, 2));
+
+      // Download typography.json
+      setTimeout(() => {
+        downloadFile('typography.json', JSON.stringify({
+          fonts: {
+            heading: tokens.typography['font-heading'],
+            body: tokens.typography['font-body'],
+            mono: tokens.typography['font-mono']
+          },
+          sizes: tokens.typography.sizes
+        }, null, 2));
+      }, 100);
+
+      // Download spacing.json
+      setTimeout(() => {
+        downloadFile('spacing.json', JSON.stringify(tokens.spacing, null, 2));
+      }, 200);
+
+      // Download theme-tokens.css
+      setTimeout(() => {
+        downloadFile('theme-tokens.css', generateCSS());
+      }, 300);
+    }
+
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Initial render
+    renderColors();
+    renderTypography();
+    renderSpacing();
+    updateOutput();
+  </script>
+</body>
+</html>
