@@ -1,5 +1,45 @@
 {
   "sections": {
+    "example_hero": {
+      "type": "example-hero-banner",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Welcome to AI Shop",
+            "heading_tag": "h1"
+          }
+        },
+        "subheading": {
+          "type": "subheading",
+          "settings": {
+            "subheading": "Discover our curated collection of premium products"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "button_label": "Shop Now",
+            "button_link": "shopify://collections/all",
+            "button_style": "primary",
+            "open_in_new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "subheading",
+        "button"
+      ],
+      "settings": {
+        "overlay_opacity": 0.3,
+        "min_height": 70,
+        "content_alignment": "center",
+        "text_color": "#ffffff",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
     "image_banner": {
       "type": "image-banner",
       "blocks": {
@@ -200,6 +240,7 @@
     }
   },
   "order": [
+    "example_hero",
     "image_banner",
     "rich_text",
     "featured_collection",

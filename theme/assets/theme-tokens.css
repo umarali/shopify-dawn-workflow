@@ -5,9 +5,9 @@
 
 :root {
   /* Colors */
-  --color-primary: #4A90D9;
-  --color-primary-dark: #3A7BC8;
-  --color-primary-light: #6BA3E0;
+  --color-primary: #E53E3E;
+  --color-primary-dark: #C53030;
+  --color-primary-light: #FC8181;
   --color-secondary: #2D3748;
   --color-secondary-dark: #1A202C;
   --color-secondary-light: #4A5568;
@@ -130,4 +130,83 @@
 
 .button--outline:hover {
   background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ===========================================
+   THEME-WIDE OVERRIDES
+   Override Dawn's CSS variables to use our design tokens
+   Dawn uses RGB triplets (e.g., 229, 62, 62) not hex
+   =========================================== */
+
+/* Primary color as RGB for Dawn's variable system */
+:root {
+  --color-primary-rgb: 229, 62, 62;
+  --color-primary-dark-rgb: 197, 48, 48;
+  --color-primary-light-rgb: 252, 129, 129;
+}
+
+/* Override Dawn's button color */
+:root,
+.color-scheme-1,
+.color-scheme-2,
+.color-scheme-3,
+.color-scheme-4,
+.color-scheme-5,
+[class*="color-"] {
+  --color-button: var(--color-primary-rgb);
+  --color-button-text: 255, 255, 255;
+}
+
+/* Override link colors */
+:root,
+[class*="color-"] {
+  --color-link: var(--color-primary-rgb);
+}
+
+/* Cart count bubble */
+.cart-count-bubble {
+  background-color: rgb(var(--color-primary-rgb)) !important;
+  color: #fff !important;
+}
+
+/* Focus states */
+*:focus-visible {
+  outline-color: rgb(var(--color-primary-rgb)) !important;
+}
+
+/* Product card quick add button */
+.quick-add__submit {
+  --color-button: var(--color-primary-rgb);
+}
+
+/* Announcement bar links */
+.announcement-bar a {
+  color: inherit;
+}
+
+/* Active/selected states */
+.list-menu__item--active,
+.facets__summary:hover {
+  color: rgb(var(--color-primary-rgb));
+}
+
+/* Links site-wide */
+a:not(.button):not([class*="button"]) {
+  color: var(--color-primary);
+}
+
+a:not(.button):not([class*="button"]):hover {
+  color: var(--color-primary-dark);
+}
+
+/* Product card titles */
+.card__heading a,
+.card-information__text a,
+.full-unstyled-link {
+  color: var(--color-primary);
+}
+
+.card__heading a:hover,
+.full-unstyled-link:hover {
+  color: var(--color-primary-dark);
 }

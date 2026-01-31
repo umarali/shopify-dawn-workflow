@@ -100,6 +100,7 @@
     padding-top: var(--section-padding-top);
     padding-bottom: var(--section-padding-bottom);
     color: var(--hero-text-color, #ffffff);
+    font-family: var(--font-body);
   }
 
   .example-hero-banner__media {
@@ -109,7 +110,8 @@
   }
 
   .example-hero-banner__media--gradient {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    /* Using design tokens for gradient colors */
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
   }
 
   .example-hero-banner__image {
@@ -135,27 +137,28 @@
     flex-direction: column;
     align-items: var(--hero-content-align, center);
     text-align: var(--hero-content-align, center);
-    gap: 1rem;
+    gap: var(--spacing-4);
     max-width: 800px;
     margin: 0 auto;
   }
 
   .example-hero-banner__heading {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 700;
-    line-height: 1.2;
+    font-family: var(--font-heading);
+    font-size: var(--font-size-5xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
     margin: 0;
   }
 
   .example-hero-banner__subheading {
-    font-size: clamp(1rem, 2vw, 1.25rem);
-    line-height: 1.6;
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-relaxed);
     margin: 0;
     opacity: 0.9;
   }
 
   .example-hero-banner__button {
-    margin-top: 0.5rem;
+    margin-top: var(--spacing-2);
   }
 
   /* Responsive adjustments */
@@ -164,8 +167,12 @@
       min-height: 60vh;
     }
 
+    .example-hero-banner__heading {
+      font-size: var(--font-size-3xl);
+    }
+
     .example-hero-banner__content-inner {
-      padding: 0 1rem;
+      padding: 0 var(--spacing-4);
     }
   }
 {% endstyle %}
