@@ -1,0 +1,69 @@
+# Shopify Dawn Workflow - Git Ignore
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node modules (if using build tools)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.pem
+secrets.json
+
+# Figma API credentials (NEVER commit)
+.figma-token
+figma-credentials.json
+
+# Shopify CLI
+.shopify/
+
+# Build artifacts
+dist/
+build/
+*.min.css
+*.min.js
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Design tokens cache
+design-tokens/.cache/
+
+# Theme backups (keep in separate backup system)
+theme-backups/
+*.backup
+
+# Large media files (use Shopify CDN instead)
+*.mp4
+*.mov
+*.avi
+*.psd
+*.ai
+
+# Test outputs
+coverage/
+.nyc_output/

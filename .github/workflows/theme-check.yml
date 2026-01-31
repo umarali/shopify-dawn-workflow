@@ -1,0 +1,122 @@
+name: Theme Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'theme/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'theme/**'
+
+jobs:
+  theme-check:
+    runs-on: ubuntu-latest
+    name: Run Shopify Theme Check
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+
+      - name: Install Theme Check
+        run: gem install theme-check
+
+      - name: Run Theme Check
+        run: |
+          cd theme
+          theme-check --fail-level error
+
+  validate-json:
+    runs-on: ubuntu-latest
+    name: Validate JSON Files
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate config JSON
+        run: |
+          for file in theme/config/*.json; do
+            if [ -f "$file" ]; then
+              echo "Validating $file..."
+              python3 -m json.tool "$file" > /dev/null
+            fi
+          done
+
+      - name: Validate locale JSON
+        run: |
+          for file in theme/locales/*.json; do
+            if [ -f "$file" ]; then
+              echo "Validating $file..."
+              python3 -m json.tool "$file" > /dev/null
+            fi
+          done
+
+      - name: Validate template JSON
+        run: |
+          for file in theme/templates/*.json; do
+            if [ -f "$file" ]; then
+              echo "Validating $file..."
+              python3 -m json.tool "$file" > /dev/null
+            fi
+          done
+
+  lint-liquid:
+    runs-on: ubuntu-latest
+    name: Lint Liquid Syntax
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for unclosed tags
+        run: |
+          errors=0
+          for file in theme/sections/*.liquid theme/snippets/*.liquid; do
+            if [ -f "$file" ]; then
+              # Check if/endif balance
+              if_count=$(grep -c '{%[-]*\s*if\s' "$file" 2>/dev/null || echo 0)
+              endif_count=$(grep -c '{%[-]*\s*endif' "$file" 2>/dev/null || echo 0)
+              if [ "$if_count" != "$endif_count" ]; then
+                echo "ERROR: $file has mismatched if/endif ($if_count if, $endif_count endif)"
+                errors=$((errors + 1))
+              fi
+
+              # Check for/endfor balance
+              for_count=$(grep -c '{%[-]*\s*for\s' "$file" 2>/dev/null || echo 0)
+              endfor_count=$(grep -c '{%[-]*\s*endfor' "$file" 2>/dev/null || echo 0)
+              if [ "$for_count" != "$endfor_count" ]; then
+                echo "ERROR: $file has mismatched for/endfor ($for_count for, $endfor_count endfor)"
+                errors=$((errors + 1))
+              fi
+            fi
+          done
+          exit $errors
+
+  check-assets:
+    runs-on: ubuntu-latest
+    name: Check Asset Sizes
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for large files
+        run: |
+          large_files=$(find theme/assets -type f -size +500k 2>/dev/null || true)
+          if [ -n "$large_files" ]; then
+            echo "WARNING: Large files found in assets (>500KB):"
+            echo "$large_files" | while read file; do
+              size=$(du -h "$file" | cut -f1)
+              echo "  - $file ($size)"
+            done
+            echo ""
+            echo "Consider using Shopify CDN for large files."
+          fi
